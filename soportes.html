@@ -1,0 +1,38 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Soportes Sagrados</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;padding:16px;background:#f4f5f6;color:#1d252c}
+main{max-width:900px;margin:auto}.card{background:#fff;border:1px solid #d9dde1;border-radius:8px;padding:12px;margin-bottom:12px}
+input,button{font:inherit;padding:8px;margin:4px 0}button{cursor:pointer}
+#g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+#g img{width:100%;height:150px;object-fit:cover;cursor:zoom-in}#g .card{margin:0;overflow-wrap:anywhere}
+#v{display:none;position:fixed;inset:0;background:#000d;padding:16px;text-align:center;overflow:auto}#v img{max-width:100%}
+</style>
+<main>
+<div id="login" class="card"><h2>Soportes</h2><input type="password" id="pw" placeholder="Contraseña"> <button id="in">Ingresar</button></div>
+<div id="app" hidden>
+<p><a href="index.html">Volver al inventario</a></p><h2>Comprobantes</h2>
+<div class="card"><input type="date" id="f"> <input id="nota" placeholder="Nota (cliente, valor...)"> <input type="file" id="file" accept="image/*" multiple> <button id="up">Subir</button> <span id="msg"></span></div>
+<input id="q" placeholder="Buscar por fecha o nota"><div id="g"></div>
+</div></main>
+<div id="v"></div>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import{getDatabase,ref,push,update,get,onValue}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+const db=getDatabase(initializeApp({apiKey:"AIzaSyCBozkXhFiStqiFQN5n7W1lkMlx2m3e5a8",authDomain:"sagrados-67146.firebaseapp.com",databaseURL:"https://sagrados-67146-default-rtdb.firebaseio.com",projectId:"sagrados-67146",storageBucket:"sagrados-67146.firebasestorage.app",messagingSenderId:"1018593422049",appId:"1:1018593422049:web:55bb9293787ff2533ea5a0",measurementId:"G-TPFYD141NY"})),R=p=>ref(db,p),$=i=>document.getElementById(i),C='soportes/comprobantes';
+let data={};
+const error=e=>alert('Error de Firebase: '+e.message);
+$('f').value=new Date().toLocaleDateString('en-CA');
+$('in').onclick=async()=>{try{const s=await get(R('config/password'));if($('pw').value!=String(s.val()||'1234'))return alert('Contraseña incorrecta');
+$('login').hidden=true;$('app').hidden=false;onValue(R(C+'/indice'),s=>{data=s.val()||{};pintar()},error)}catch(e){error(e)}};
+function achicar(img,max,q){const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)}
+$('up').onclick=async()=>{const fs=[...$('file').files];if(!fs.length)return alert('Elige una imagen');$('up').disabled=true;let n=0;
+try{for(const file of fs){$('msg').textContent=`Subiendo ${++n} de ${fs.length}`;const img=await createImageBitmap(file),id=push(R(C+'/indice')).key;
+await update(R(C),{['indice/'+id]:{fecha:$('f').value,nota:$('nota').value.trim(),mini:achicar(img,300,.6)},['imagenes/'+id]:achicar(img,1400,.75)})}
+$('msg').textContent='Guardado';$('file').value=$('nota').value=''}catch(e){$('msg').textContent='';error(e)}$('up').disabled=false};
+function pintar(){const q=$('q').value.toLowerCase();$('g').replaceChildren(...Object.entries(data).filter(([,d])=>(d.fecha+' '+d.nota).toLowerCase().includes(q)).sort((a,b)=>b[1].fecha.localeCompare(a[1].fecha)).map(([id,d])=>{
+const e=document.createElement('div');e.className='card';e.innerHTML='<img alt="Comprobante"><div></div><small></small><br><button>Eliminar</button>';
+const i=e.querySelector('img');i.src=d.mini;e.querySelector('div').textContent=d.fecha;e.querySelector('small').textContent=d.nota;
+i.onclick=async()=>{try{const s=await get(R(C+'/imagenes/'+id)),g=new Image();g.src=s.val();$('v').replaceChildren(g);$('v').style.display='block'}catch(x){error(x)}};
+e.querySelector('button').onclick=()=>{if(confirm('¿Eliminar este comprobante?'))update(R(C),{['indice/'+id]:null,['imagenes/'+id]:null}).catch(error)};return e}))}
+$('q').oninput=pintar;$('v').onclick=()=>$('v').style.display='none';
+</script></html>
