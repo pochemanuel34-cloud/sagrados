@@ -64,10 +64,10 @@ td select{padding:7px;font-size:14px;margin:0}
 <small>Edita lo que necesites en cada fila. Solo se registran las filas con "Registrar" marcado; las que parecen gastos, abonos o créditos vienen desmarcadas.</small>
 <div id="cola-t"></div></div></div>
 <div class="sec" id="s-inventario"><div class="card">
-<select id="fest" onchange="rf()"><option value="">Todos los estados</option><option value="disponible">Disponible</option><option value="sucia">Sucio</option><option value="vendida">Vendido</option><option value="credito">Crédito</option><option value="separe">Plan separe</option></select> <button class="b n" onclick="limpiarFiltros()">Limpiar filtros</button><br>
+<select id="fmar" onchange="rf()"><option value="">Marcados y desmarcados</option><option value="si">Solo marcados</option><option value="no">Solo desmarcados</option></select> <select id="fest" onchange="rf()"><option value="">Todos los estados</option><option value="disponible">Disponible</option><option value="sucia">Sucio</option><option value="vendida">Vendido</option><option value="credito">Crédito</option><option value="separe">Plan separe</option></select> <button class="b n" onclick="limpiarFiltros()">Limpiar filtros</button><br>
 <button class="b g" onclick="exportar('inv')">Descargar Excel</button> <span id="cnt"></span> <b class="mcnt" style="color:#5b2a86;margin-left:10px"></b></div>
 <div class="scroll"><table><thead><tr><th>Marcar</th><th>Código</th><th>Categoría</th><th>Ref</th><th>Nombre</th><th>Color/Sabor</th><th>Marca</th><th>Talla/Detalle</th><th>Precio</th><th>Estado</th><th>Pago</th><th>Fecha</th><th></th></tr><tr class="frow"><th></th><th><input id="f-codigo" placeholder="Buscar" autocomplete="off" oninput="fIn('codigo')" onfocus="fOpen('codigo')" onblur="fCerrar()"></th><th><input id="f-categoria" placeholder="Buscar" autocomplete="off" oninput="fIn('categoria')" onfocus="fOpen('categoria')" onblur="fCerrar()"></th><th><input id="f-referencia" placeholder="Buscar" autocomplete="off" oninput="fIn('referencia')" onfocus="fOpen('referencia')" onblur="fCerrar()"></th><th><input id="f-nombre" placeholder="Buscar" autocomplete="off" oninput="fIn('nombre')" onfocus="fOpen('nombre')" onblur="fCerrar()"></th><th><input id="f-color" placeholder="Buscar" autocomplete="off" oninput="fIn('color')" onfocus="fOpen('color')" onblur="fCerrar()"></th><th><input id="f-marca" placeholder="Buscar" autocomplete="off" oninput="fIn('marca')" onfocus="fOpen('marca')" onblur="fCerrar()"></th><th><input id="f-talla" placeholder="Buscar" autocomplete="off" oninput="fIn('talla')" onfocus="fOpen('talla')" onblur="fCerrar()"></th><th><input id="f-precio" placeholder="Buscar" autocomplete="off" oninput="fIn('precio')" onfocus="fOpen('precio')" onblur="fCerrar()"></th><th></th><th></th><th><input id="f-fecha" placeholder="Buscar" autocomplete="off" oninput="fIn('fecha')" onfocus="fOpen('fecha')" onblur="fCerrar()"></th><th></th></tr></thead><tbody id="tinv"></tbody></table></div>
-<div id="admBar" style="margin-top:40px;text-align:right"><button class="b n adm off" onclick="desmarcarTodo()">Desmarcar todo</button> <button class="b n adm off" onclick="cambiarClave()">Cambiar clave</button> <button class="b r adm off" onclick="borrarTodo()">Eliminar todo</button> <button id="btnAdmin" title="Administrador" onclick="activarAdmin()">·</button></div></div>
+<div id="admBar" style="margin-top:40px;text-align:right"><button class="b n adm off" onclick="desmarcarTodo()">Desmarcar todo</button> <button class="b n adm off" onclick="cambiarClave()">Cambiar clave</button> <button class="b n adm off" style="background:#c0392b;color:#fff" onclick="borrarFiltrados()">Eliminar filtrados</button> <button class="b r adm off" onclick="borrarTodo()">Eliminar todo</button> <button id="btnAdmin" title="Administrador" onclick="activarAdmin()">·</button></div></div>
 <div class="sec" id="s-clientes"></div><div class="sec" id="s-ventas"></div><div class="sec" id="s-caja"></div><div class="sec" id="s-compras"></div><div class="sec" id="s-total"></div>
 </main></div>
 <div id="fp"></div>
@@ -136,7 +136,7 @@ function rf(){LIM=300;render()}
 function fk(v){return String(v??'').trim().toLowerCase()}
 let FS={},fcol='';
 function lab(c,r){return c=='categoria'?(CATS[r]||r||'(vacío)'):c=='precio'?fmt(r):(String(r??'').trim()||'(vacío)')}
-function pasa(p,skip){if(FE&&ee(p)!=FE)return false;for(const c in FS){if(c==skip)continue;const f=FS[c];if(!f)continue;const r=FC[c](p);if(f.m=='x'){if(!f.v.includes(fk(r)||'__'))return false}else{const t=fk(lab(c,r)+' '+r);if(!f.n.some(n=>t.includes(n)))return false}}return true}
+function pasa(p,skip){const fm=$('fmar').value;if(fm&&!!p.marcado!=(fm=='si'))return false;if(FE&&ee(p)!=FE)return false;for(const c in FS){if(c==skip)continue;const f=FS[c];if(!f)continue;const r=FC[c](p);if(f.m=='x'){if(!f.v.includes(fk(r)||'__'))return false}else{const t=fk(lab(c,r)+' '+r);if(!f.n.some(n=>t.includes(n)))return false}}return true}
 function fPanel(){if(!fcol)return;FE=$('fest').value;const c=fcol,el=$('f-'+c),fp=$('fp'),f=FS[c],t=f&&f.m=='t'?fk(f.v):'',C=FCOLS(),m=new Map();
 Object.values(inv).forEach(p=>{if(!p||!pasa(p,c))return;const r=C[c](p),k=fk(r)||'__',o=m.get(k)||{l:lab(c,r),n:0};o.n++;m.set(k,o)});
 const a=[...m].filter(([k,o])=>!t||needles(c,t).some(n=>fk(o.l).includes(n)||k.includes(n))).sort((x,y)=>c=='precio'?(Number(x[0])||0)-(Number(y[0])||0):c=='fecha'?(x[0]=='__')-(y[0]=='__')||y[0].localeCompare(x[0]):x[1].l.localeCompare(y[1].l,'es',{numeric:true}));
@@ -150,7 +150,7 @@ if(f.v.length){FS[c]=f;$('f-'+c).value=f.l.join(', ')}else{delete FS[c];$('f-'+c
 function fCerrar(){setTimeout(()=>{const a=document.activeElement;if(!a||!a.id||a.id.indexOf('f-')!=0){fcol='';$('fp').style.display='none'}},150)}
 $('fp').addEventListener('mousedown',e=>{e.preventDefault();const d=e.target.closest('[data-k]');if(d&&fcol)fSel(fcol,d.dataset.k,d.dataset.l||'')});
 window.addEventListener('scroll',e=>{if(fcol&&!(e.target&&e.target.id=='fp'))fPanel()},true);
-function limpiarFiltros(){LIM=300;FS={};fcol='';$('fp').style.display='none';$('fest').value='';Object.keys(FCOLS()).forEach(c=>$('f-'+c).value='');render()}
+function limpiarFiltros(){LIM=300;FS={};fcol='';$('fp').style.display='none';$('fest').value='';$('fmar').value='';Object.keys(FCOLS()).forEach(c=>$('f-'+c).value='');render()}
 function rInv(){FE=$('fest').value;filtros();const L=Object.entries(inv).filter(([,p])=>p&&pasa(p,'')),V=L.slice(0,LIM);
 $('tinv').innerHTML=V.map(fila).join('')+(L.length>LIM?`<tr><td colspan="13"><button class="b" onclick="masFilas()">Mostrar más (${L.length-LIM} restantes)</button></td></tr>`:'')||'<tr><td colspan="13">Sin resultados</td></tr>';
 $('cnt').textContent=L.length+' de '+Object.values(inv).filter(Boolean).length+' productos';contar()}
@@ -182,11 +182,17 @@ function tab(k){TABS.forEach(([t])=>{$('s-'+t).classList.toggle('on',t==k);$('n-
 function aplicarAdmin(){document.querySelectorAll('.adm').forEach(e=>e.classList.toggle('off',!admin));const b=$('btnAdmin');b.textContent=admin?'Desactivar administrador':'·';b.classList.toggle('on',admin)}
 function activarAdmin(){if(admin){admin=false;aplicarAdmin();return}if(confirm('¿Activar modo administrador? Podrás cambiar la contraseña y eliminar todo el inventario.')){admin=true;aplicarAdmin()}}
 function cambiarClave(){if(!admin)return alert('Primero activa el modo administrador');const n=prompt('Nueva contraseña:');if(n&&n.trim()){set(dbr('config/password'),n.trim());alert('Contraseña actualizada en todos los equipos')}}
+function borrarFiltrados(){if(!esAdmin())return alert('Primero activa el modo administrador');
+FE=$('fest').value;if(!$('fmar').value&&!FE&&!Object.values(FS).some(Boolean))return alert('Primero aplica un filtro. Para borrar todo usa Eliminar todo.');
+const F=Object.entries(inv).filter(([,p])=>p&&pasa(p,'')),L=F.filter(([,p])=>!p._cl),c=F.length-L.length,v=L.filter(([,p])=>pg(p).length).length;
+if(!L.length)return alert('No hay productos filtrados que se puedan eliminar.');
+if(!confirm('¿Eliminar '+L.length+' productos filtrados? No se puede deshacer.'+(v?'\n'+v+' tienen pagos: también saldrán de Ventas y Caja.':'')+(c?'\n'+c+' están en compras de clientes y NO se borran.':'')))return;
+upd(dbr('inventario'),Object.fromEntries(L.map(([id])=>[id,null])))}
 function borrarTodo(){if(!esAdmin())return alert('Primero activa el modo administrador');if(confirm('¿Eliminar TODO el inventario? No se puede deshacer.'))del(dbr('inventario'))}
 let ultimo=0;
 function sigCodigo(){ultimo=Math.max(ultimo,...Object.values(inv).map(p=>parseInt(String(p.codigo||'').replace(/\D/g,''))||0))+1;return 'SG'+String(ultimo).padStart(3,'0')}
 function contar(){const n=Object.values(inv).filter(p=>p&&p.marcado).length;document.querySelectorAll('.mcnt').forEach(e=>e.textContent='Marcados: '+n)}
-function marcar(id,v){if(inv[id])inv[id].marcado=v;contar();upd(dbr('inventario/'+id),{marcado:v})}
+function marcar(id,v){if(inv[id])inv[id].marcado=v;contar();upd(dbr('inventario/'+id),{marcado:v});if($('fmar').value)render()}
 function desmarcarTodo(){if(!esAdmin())return;const o={};Object.entries(inv).forEach(([id,p])=>{if(p&&p.marcado){o[id+'/marcado']=false;p.marcado=false}});document.querySelectorAll('#tinv input[type=checkbox],#tap input[type=checkbox]').forEach(c=>c.checked=false);contar();if(Object.keys(o).length)upd(dbr('inventario'),o)}
 function estado(id,v){const p=inv[id];if(!p)return;if(p._cl){alert('Este producto está en una compra de cliente. Se maneja desde Compras clientes.');render();return}if(v=='vendida'){abrirVenta(id);render();return}
 if(p.estado=='vendida'&&pg(p).length&&!confirm('Este producto tiene un pago registrado ('+fmt(suma(pg(p),()=>1))+'). Si cambias el estado, ese pago se borra de Ventas y Caja. ¿Continuar?')){render();return}
@@ -326,6 +332,6 @@ cola.push({id:++cid,inc:!noProd,fecha,categoria:kc(g('Categoría','Categoria'))|
 if(!cg){const c=colaCols.find(c=>nk(c).startsWith('fecha'));if(c)cg=c}
 rCola();$('regMsg').textContent=n?n+' filas cargadas en tablitas. Revísalas, edítalas y pulsa "Registrar".':'';if(!n)alert('No se encontraron productos en el Excel')}catch(e){$('regMsg').textContent='';alert('No se pudo leer el Excel: '+(e.message||e))}},30);rd.readAsArrayBuffer(f)}).catch(e=>{$('regMsg').textContent='';alert(e.message||e)})}
 
-Object.assign(window,{render,entrar,tab,activarAdmin,cambiarClave,borrarTodo,marcar,desmarcarTodo,estado,borrar,etiquetas,limpiar,editar,guardar,registrar,agregarCola,registrarCola,vaciarCola,registrarGrupo,quitarGrupo,quitarFila,catGrupo,regrupar,ec,tg,masFilas,rf,verCliente,editarCliente,guardarEdCliente,cerrarE,abrirVenta,vender,cerrarV,addCliente,selCliente,delCliente,cpSel,ctipoCh,addCompra,delCompra,abrirAbono,guardarAbono,delAbono,fIn,fOpen,fCerrar,cerrar,guardarBase,addRet,delRet,exportar,importar,limpiarFiltros});
+Object.assign(window,{render,entrar,tab,activarAdmin,cambiarClave,borrarTodo,borrarFiltrados,marcar,desmarcarTodo,estado,borrar,etiquetas,limpiar,editar,guardar,registrar,agregarCola,registrarCola,vaciarCola,registrarGrupo,quitarGrupo,quitarFila,catGrupo,regrupar,ec,tg,masFilas,rf,verCliente,editarCliente,guardarEdCliente,cerrarE,abrirVenta,vender,cerrarV,addCliente,selCliente,delCliente,cpSel,ctipoCh,addCompra,delCompra,abrirAbono,guardarAbono,delAbono,fIn,fOpen,fCerrar,cerrar,guardarBase,addRet,delRet,exportar,importar,limpiarFiltros});
 window.appListo=true;render();
 </script></body></html>
